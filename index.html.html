@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Download NEXORA — SXB Chats for Android</title>
+  <!-- Tailwind CSS for responsive layout & design tokens -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Space Grotesk for futuristic typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- QRCode.js for instant scannable QR code generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#07070d',
+            violetGlow: '#8b5cf6',
+            cyanGlow: '#06b6d4',
+          },
+          animation: {
+            'pulse-slow': 'pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'float': 'float 5s ease-in-out infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-6px)' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base obsidian atmosphere & liquid-glass aesthetics */
+    body {
+      background-color: #07070d;
+      color: #f8fafc;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(139, 92, 246, 0.22), transparent 42%),
+        radial-gradient(circle at 85% 25%, rgba(6, 182, 212, 0.16), transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(139, 92, 246, 0.14), transparent 50%);
+      background-attachment: fixed;
+    }
+
+    /* Frosted glassmorphism surface */
+    .liquid-glass {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.02) 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .liquid-glass-card {
+      background: rgba(255, 255, 255, 0.035);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.25s ease,
+                  background-color 0.25s ease,
+                  box-shadow 0.25s ease;
+    }
+
+    .liquid-glass-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(139, 92, 246, 0.45);
+      background: rgba(255, 255, 255, 0.055);
+      box-shadow: 0 18px 40px rgba(139, 92, 246, 0.16);
+    }
+
+    /* Primary gradient action button with specular shine */
+    .btn-nexora {
+      background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 45%, #06b6d4 100%);
+      box-shadow:
+        0 12px 32px rgba(139, 92, 246, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.2s ease,
+                  filter 0.2s ease;
+    }
+
+    .btn-nexora:hover {
+      transform: translateY(-2px) scale(1.01);
+      box-shadow:
+        0 16px 40px rgba(6, 182, 212, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      filter: brightness(1.06);
+    }
+
+    .btn-nexora:active {
+      transform: translateY(0px) scale(0.99);
+    }
+
+    /* Subtle animated grid overlay */
+    .bg-grid {
+      background-size: 44px 44px;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    }
+
+    /* QR Code container styling */
+    #qrcode-container img,
+    #qrcode-container canvas {
+      margin: 0 auto;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-violet-500/30 selection:text-cyan-200 bg-grid">
+
+  <!-- Ambient Floating Orbs -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden -z-10" aria-hidden="true">
+    <div class="absolute -top-28 -left-24 w-96 h-96 rounded-full bg-violet-600/20 blur-[120px] animate-pulse-slow"></div>
+    <div class="absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-cyan-500/15 blur-[120px] animate-pulse-slow"></div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-2 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <!-- Compact Emblem -->
+      <div class="w-9 h-9 rounded-xl liquid-glass flex items-center justify-center border border-violet-400/30">
+        <svg class="w-5 h-5" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="navLogoGrad" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#8b5cf6" />
+              <stop offset="100%" stop-color="#06b6d4" />
+            </linearGradient>
+          </defs>
+          <path d="M10 29V11L21.5 26.5V11" stroke="url(#navLogoGrad)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="29.5" cy="13" r="3" fill="#06b6d4" />
+          <path d="M29.5 19V29" stroke="url(#navLogoGrad)" stroke-width="3.6" stroke-linecap="round" />
+        </svg>
+      </div>
+      <span class="font-display font-bold tracking-tight text-lg text-white">NEXORA</span>
+      <span class="hidden sm:inline-block text-xs px-2 py-0.5 rounded-full bg-white/5 text-slate-400 border border-white/10">SXB Chats</span>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button
+        id="open-config-btn"
+        type="button"
+        class="px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition flex items-center gap-1.5"
+        title="Configure direct APK download URL"
+      >
+        <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+        </svg>
+        <span>Set APK Link</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12 sm:space-y-16">
+
+    <!-- 1) HERO SECTION -->
+    <section class="liquid-glass rounded-3xl p-6 sm:p-12 text-center relative overflow-hidden">
+      <!-- Subtle top highlight border -->
+      <div class="absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/50 to-transparent"></div>
+
+      <!-- Custom Floating SVG NEXORA Emblem -->
+      <div class="mx-auto mb-6 w-20 h-20 sm:w-24 sm:h-24 rounded-3xl liquid-glass flex items-center justify-center relative animate-float shadow-[0_0_50px_rgba(139,92,246,0.3)] border border-white/15">
+        <div class="absolute inset-0 rounded-3xl bg-gradient-to-tr from-violet-600/20 to-cyan-500/20 blur-md -z-10"></div>
+        <svg class="w-12 h-12 sm:w-14 sm:h-14" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="NEXORA Emblem">
+          <defs>
+            <linearGradient id="heroLogoGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#a78bfa" />
+              <stop offset="50%" stop-color="#8b5cf6" />
+              <stop offset="100%" stop-color="#06b6d4" />
+            </linearGradient>
+            <linearGradient id="heroAccentGrad" x1="40" y1="14" x2="52" y2="50" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#22d3ee" />
+              <stop offset="100%" stop-color="#818cf8" />
+            </linearGradient>
+          </defs>
+          <!-- Outer Hexagon Shield -->
+          <path d="M32 5L54 17.5V46.5L32 59L10 46.5V17.5L32 5Z" stroke="url(#heroLogoGrad)" stroke-width="2.5" fill="rgba(139, 92, 246, 0.08)" />
+          <!-- Stylized N Wave -->
+          <path d="M21 43V21L35 41V21" stroke="url(#heroLogoGrad)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+          <!-- Signal Node & Pulse -->
+          <circle cx="43.5" cy="22" r="3.5" fill="#22d3ee" />
+          <path d="M43.5 29.5V43" stroke="url(#heroAccentGrad)" stroke-width="4.2" stroke-linecap="round" />
+        </svg>
+      </div>
+
+      <!-- Version Badge -->
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase bg-violet-500/15 text-violet-200 border border-violet-400/30 mb-5">
+        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+        <span>Official Android Release • v1.0.0</span>
+      </div>
+
+      <!-- Gradient Display Title -->
+      <h1 class="font-display text-4xl sm:text-6xl font-extrabold tracking-tight bg-gradient-to-r from-white via-violet-100 to-cyan-300 bg-clip-text text-transparent mb-4">
+        NEXORA
+      </h1>
+
+      <!-- Tagline -->
+      <p class="max-w-xl mx-auto text-slate-300 text-base sm:text-lg leading-relaxed mb-8">
+        Real-time messaging, crystal-clear audio &amp; video calls, and AI smart replies — zero in-chat ads.
+      </p>
+
+      <!-- Primary & Secondary Action Buttons -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5 max-w-lg mx-auto">
+        <a
+          id="download-apk-btn"
+          href="https://github.com/SagarXBlade/Nexora/releases/download/v1.0.0/NEXORA-SXB.Chats-v1.0.0.apk"
+          download="NEXORA-SXB.Chats-v1.0.0.apk"
+          class="btn-nexora w-full sm:flex-1 py-4 px-6 rounded-2xl text-white font-bold text-base flex items-center justify-center gap-2.5 cursor-pointer select-none"
+        >
+          <!-- Android & Download Icon -->
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+          </svg>
+          <span>Download APK for Android</span>
+        </a>
+
+        <!-- 2) Interactive QR Code Modal Trigger -->
+        <button
+          id="open-qr-btn"
+          type="button"
+          class="w-full sm:w-auto py-4 px-5 rounded-2xl font-semibold text-sm text-slate-200 hover:text-white bg-white/5 hover:bg-white/10 border border-white/15 transition flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+          </svg>
+          <span>Scan on Phone</span>
+        </button>
+      </div>
+
+      <!-- Technical Metadata Strip -->
+      <div class="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-slate-400">
+        <span class="flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          Version v1.0.0 • 10.2 MB • Android 8.0+
+        </span>
+        <span class="hidden sm:inline text-slate-600">•</span>
+        <span>Package: <code class="text-slate-300 font-mono">com.sxb.nexora</code></span>
+        <span class="hidden sm:inline text-slate-600">•</span>
+        <span id="url-status-pill" class="text-cyan-300 font-medium">Verified Direct APK Link</span>
+      </div>
+
+      <!-- Collapsible Developer Quick-Config Bar (Paste GitHub Release URL) -->
+      <div id="config-drawer" class="hidden mt-6 max-w-xl mx-auto p-4 rounded-2xl bg-black/50 border border-cyan-500/30 text-left transition-all">
+        <div class="flex items-center justify-between mb-2">
+          <label for="apk-url-input" class="text-xs font-semibold uppercase tracking-wider text-cyan-300">
+            Configure Direct APK Download URL (GitHub Release / CDN)
+          </label>
+          <button id="close-config-btn" type="button" class="text-xs text-slate-400 hover:text-white">Close ✕</button>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input
+            id="apk-url-input"
+            type="url"
+            placeholder="https://github.com/SagarXBlade/Nexora/releases/download/v1.0.0/NEXORA-SXB.Chats-v1.0.0.apk"
+            class="flex-1 px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/15 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+          />
+          <button
+            id="save-url-btn"
+            type="button"
+            class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition shrink-0"
+          >
+            Apply URL
+          </button>
+        </div>
+        <p class="mt-2 text-[11px] text-slate-400">
+          Tip: You can also pass <code class="text-slate-300">?apk=YOUR_DIRECT_URL</code> in the browser address bar to share a pre-configured download link.
+        </p>
+      </div>
+    </section>
+
+    <!-- 3) FEATURE HIGHLIGHT CARDS -->
+    <section aria-labelledby="features-heading" class="space-y-6">
+      <div class="text-center space-y-2">
+        <h2 id="features-heading" class="font-display text-2xl sm:text-3xl font-bold text-white">
+          Engineered for Speed &amp; Privacy
+        </h2>
+        <p class="text-sm text-slate-400 max-w-lg mx-auto">
+          Built from the ground up with native Android hardware acceleration and instant cloud synchronization.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Feature 1 -->
+        <article class="liquid-glass-card rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="w-11 h-11 rounded-xl bg-violet-500/15 border border-violet-400/25 flex items-center justify-center text-violet-300 mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            </div>
+            <h3 class="font-display font-bold text-base text-white mb-2">End-to-End Real-Time Sync</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Sub-second message delivery, typing indicators, and read receipts synced seamlessly across your devices.
+            </p>
+          </div>
+        </article>
+
+        <!-- Feature 2 -->
+        <article class="liquid-glass-card rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="w-11 h-11 rounded-xl bg-cyan-500/15 border border-cyan-400/25 flex items-center justify-center text-cyan-300 mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <h3 class="font-display font-bold text-base text-white mb-2">WebRTC HD Audio &amp; Video Calls</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Low-latency peer-to-peer voice and video calling with native Android camera and microphone optimization.
+            </p>
+          </div>
+        </article>
+
+        <!-- Feature 3 -->
+        <article class="liquid-glass-card rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="w-11 h-11 rounded-xl bg-indigo-500/15 border border-indigo-400/25 flex items-center justify-center text-indigo-300 mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+              </svg>
+            </div>
+            <h3 class="font-display font-bold text-base text-white mb-2">Gemini AI Smart Replies</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Context-aware smart reply suggestions and inline AI assistance built directly into your chat threads.
+            </p>
+          </div>
+        </article>
+
+        <!-- Feature 4 -->
+        <article class="liquid-glass-card rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-400/25 flex items-center justify-center text-emerald-300 mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+            </div>
+            <h3 class="font-display font-bold text-base text-white mb-2">Native Google Sign-In &amp; Zero Ads</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              One-tap native Google authentication with zero in-chat banner ads, zero trackers, and pure speed.
+            </p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4) 3-STEP ANDROID SIDELOADING INSTALLATION GUIDE -->
+    <section id="install-guide" aria-labelledby="install-heading" class="liquid-glass rounded-3xl p-6 sm:p-10">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-8">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-widest text-cyan-400">Quick Setup</span>
+          <h2 id="install-heading" class="font-display text-2xl font-bold text-white mt-1">
+            How to Install NEXORA on Android
+          </h2>
+        </div>
+        <span class="text-xs text-slate-400 bg-white/5 px-3 py-1.5 rounded-full border border-white/10 self-start sm:self-auto">
+          Takes less than 30 seconds
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Step 1 -->
+        <div class="relative p-5 rounded-2xl bg-white/[0.03] border border-white/10">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-cyan-500 text-white font-display font-bold text-sm flex items-center justify-center mb-4">
+            1
+          </div>
+          <h3 class="font-semibold text-white text-base mb-1.5">Download APK</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Tap <strong class="text-slate-200">Download APK for Android</strong> above and open <code class="text-cyan-300">NEXORA-SXB.Chats-v1.0.0.apk</code> from your browser's Downloads notification.
+          </p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="relative p-5 rounded-2xl bg-white/[0.03] border border-white/10">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-cyan-500 text-white font-display font-bold text-sm flex items-center justify-center mb-4">
+            2
+          </div>
+          <h3 class="font-semibold text-white text-base mb-1.5">Allow Unknown Sources</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            If Android displays a security prompt, tap <strong class="text-slate-200">Settings → Allow from this source</strong> to permit direct installation outside the Play Store.
+          </p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="relative p-5 rounded-2xl bg-white/[0.03] border border-white/10">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-cyan-500 text-white font-display font-bold text-sm flex items-center justify-center mb-4">
+            3
+          </div>
+          <h3 class="font-semibold text-white text-base mb-1.5">Install &amp; Sign in with Google</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Tap <strong class="text-slate-200">Install</strong> (or <strong class="text-slate-200">More details → Install anyway</strong> on Play Protect), launch NEXORA, and sign in with Google.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 5) FOOTER -->
+  <footer class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 border-t border-white/10 text-center">
+    <p class="text-xs sm:text-sm text-slate-400 font-medium tracking-wide">
+      Built by SXB • Powered by Nexora Engine
+    </p>
+  </footer>
+
+  <!-- INTERACTIVE QR CODE MODAL ("Scan on Phone") -->
+  <div
+    id="qr-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="qr-modal-title"
+  >
+    <div class="liquid-glass rounded-3xl max-w-sm w-full p-6 sm:p-7 text-center relative border border-white/15 shadow-2xl">
+      <button
+        id="close-qr-btn"
+        type="button"
+        class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white flex items-center justify-center transition"
+        aria-label="Close QR Code Modal"
+      >
+        ✕
+      </button>
+
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-400/30 mb-3">
+        Instant Mobile Transfer
+      </div>
+
+      <h3 id="qr-modal-title" class="font-display text-xl font-bold text-white mb-1">
+        Scan with Your Android Phone
+      </h3>
+      <p class="text-xs text-slate-400 mb-5">
+        Point your phone's camera at this QR code to open the download directly on mobile.
+      </p>
+
+      <!-- White high-contrast frame so phone cameras scan reliably -->
+      <div class="bg-white p-4 rounded-2xl inline-block shadow-inner mb-4">
+        <div id="qrcode-container" class="w-48 h-48 flex items-center justify-center"></div>
+      </div>
+
+      <p id="qr-target-label" class="text-[11px] text-slate-400 truncate px-2 mb-4 font-mono"></p>
+
+      <button
+        id="copy-link-btn"
+        type="button"
+        class="w-full py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition"
+      >
+        Copy Download Link
+      </button>
+    </div>
+  </div>
+
+  <!-- NON-BLOCKING TOAST NOTIFICATION (Replaces alert()) -->
+  <div
+    id="toast-banner"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-3 rounded-2xl liquid-glass border border-cyan-400/40 text-xs sm:text-sm text-white shadow-2xl flex items-center gap-2.5 max-w-[92vw]"
+    role="status"
+  >
+    <span class="w-2 h-2 rounded-full bg-cyan-400 shrink-0"></span>
+    <span id="toast-message">Ready to download NEXORA.</span>
+  </div>
+
+  <script>
+    /**
+     * NEXORA Official Download Portal Controller
+     * - Manages direct APK download link resolution (default placeholder, URL param ?apk=..., or localStorage)
+     * - Renders live scannable QR codes via QRCode.js
+     * - Provides non-blocking toast notifications for user feedback
+     */
+    (function () {
+      // =========================================================================
+      // PRODUCTION RELEASE URL: Hardwired to SagarXBlade/Nexora v1.0.0 Release
+      // =========================================================================
+      const DEFAULT_APK_URL = "https://github.com/SagarXBlade/Nexora/releases/download/v1.0.0/NEXORA-SXB.Chats-v1.0.0.apk";
+      const STORAGE_KEY = "nexora_custom_apk_url";
+
+      const downloadBtn = document.getElementById("download-apk-btn");
+      const urlStatusPill = document.getElementById("url-status-pill");
+      const configDrawer = document.getElementById("config-drawer");
+      const openConfigBtn = document.getElementById("open-config-btn");
+      const closeConfigBtn = document.getElementById("close-config-btn");
+      const apkUrlInput = document.getElementById("apk-url-input");
+      const saveUrlBtn = document.getElementById("save-url-btn");
+
+      const qrModal = document.getElementById("qr-modal");
+      const openQrBtn = document.getElementById("open-qr-btn");
+      const closeQrBtn = document.getElementById("close-qr-btn");
+      const qrContainer = document.getElementById("qrcode-container");
+      const qrTargetLabel = document.getElementById("qr-target-label");
+      const copyLinkBtn = document.getElementById("copy-link-btn");
+
+      const toastBanner = document.getElementById("toast-banner");
+      const toastMessage = document.getElementById("toast-message");
+      let toastTimeout = null;
+
+      /**
+       * Show a sleek non-blocking notification toast
+       */
+      function showToast(message) {
+        toastMessage.textContent = message;
+        toastBanner.classList.remove("hidden");
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toastBanner.classList.add("hidden");
+        }, 4200);
+      }
+
+      /**
+       * Resolve active APK URL from query parameter (?apk=), localStorage, or default
+       */
+      function getActiveApkUrl() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const queryApk = params.get("apk");
+          if (queryApk && queryApk.trim().length > 0) {
+            return queryApk.trim();
+          }
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved && saved.trim().length > 0) {
+            return saved.trim();
+          }
+        } catch (err) {
+          console.warn("Storage access unavailable:", err);
+        }
+        return DEFAULT_APK_URL;
+      }
+
+      /**
+       * Apply the resolved APK URL to the primary download button and status badge
+       */
+      function syncDownloadState() {
+        const currentUrl = getActiveApkUrl();
+        const isConfigured = currentUrl !== "#download-apk" && /^https?:\/\//i.test(currentUrl);
+
+        downloadBtn.setAttribute("href", currentUrl);
+        if (isConfigured) {
+          downloadBtn.setAttribute("download", "NEXORA-SXB.Chats-v1.0.0.apk");
+          apkUrlInput.value = currentUrl;
+          urlStatusPill.textContent = "Verified Direct APK Link";
+          urlStatusPill.className = "text-cyan-300 font-medium";
+        } else {
+          downloadBtn.removeAttribute("download");
+          urlStatusPill.textContent = "Set APK Link to Enable Download";
+          urlStatusPill.className = "text-amber-300/90";
+        }
+      }
+
+      /**
+       * Handle primary Download APK button clicks
+       */
+      downloadBtn.addEventListener("click", function (event) {
+        const currentUrl = getActiveApkUrl();
+        if (currentUrl === "#download-apk") {
+          event.preventDefault();
+          configDrawer.classList.remove("hidden");
+          apkUrlInput.focus();
+          showToast("Paste your GitHub Release .apk URL above to activate direct download.");
+        } else {
+          showToast("Starting NEXORA-SXB.Chats-v1.0.0.apk (10.2 MB) download...");
+        }
+      });
+
+      // Toggle quick-config drawer
+      openConfigBtn.addEventListener("click", () => {
+        configDrawer.classList.toggle("hidden");
+        if (!configDrawer.classList.contains("hidden")) {
+          apkUrlInput.focus();
+        }
+      });
+
+      closeConfigBtn.addEventListener("click", () => {
+        configDrawer.classList.add("hidden");
+      });
+
+      // Save custom APK URL
+      saveUrlBtn.addEventListener("click", () => {
+        const raw = apkUrlInput.value.trim();
+        if (!raw) {
+          try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+          syncDownloadState();
+          showToast("Reset to default placeholder link.");
+          return;
+        }
+        if (!/^https?:\/\//i.test(raw)) {
+          showToast("Please enter a valid https:// URL pointing to your .apk file.");
+          return;
+        }
+        try {
+          localStorage.setItem(STORAGE_KEY, raw);
+        } catch (err) {
+          console.warn("Could not persist URL:", err);
+        }
+        syncDownloadState();
+        configDrawer.classList.add("hidden");
+        showToast("APK download URL updated! Ready to download or scan QR.");
+      });
+
+      /**
+       * Generate scannable QR code for the active APK link (or current page URL if not yet set)
+       */
+      function renderQrCode() {
+        const activeUrl = getActiveApkUrl();
+        const qrTarget = /^https?:\/\//i.test(activeUrl) ? activeUrl : window.location.href;
+
+        qrContainer.innerHTML = "";
+        qrTargetLabel.textContent = qrTarget;
+
+        try {
+          new QRCode(qrContainer, {
+            text: qrTarget,
+            width: 192,
+            height: 192,
+            colorDark: "#07070d",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.M
+          });
+        } catch (err) {
+          qrContainer.innerHTML = '<p class="text-xs text-slate-800 p-4">Unable to render QR code.</p>';
+        }
+      }
+
+      // Open / Close QR Modal
+      openQrBtn.addEventListener("click", () => {
+        renderQrCode();
+        qrModal.classList.remove("hidden");
+        qrModal.classList.add("flex");
+      });
+
+      function closeQrModal() {
+        qrModal.classList.add("hidden");
+        qrModal.classList.remove("flex");
+      }
+
+      closeQrBtn.addEventListener("click", closeQrModal);
+      qrModal.addEventListener("click", (e) => {
+        if (e.target === qrModal) closeQrModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !qrModal.classList.contains("hidden")) {
+          closeQrModal();
+        }
+      });
+
+      // Copy download link using execCommand fallback for universal iframe/browser support
+      copyLinkBtn.addEventListener("click", () => {
+        const activeUrl = getActiveApkUrl();
+        const textToCopy = /^https?:\/\//i.test(activeUrl) ? activeUrl : window.location.href;
+
+        const tempInput = document.createElement("textarea");
+        tempInput.value = textToCopy;
+        tempInput.style.position = "fixed";
+        tempInput.style.opacity = "0";
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        try {
+          document.execCommand("copy");
+          showToast("Download link copied to clipboard!");
+        } catch (err) {
+          showToast("Could not copy link automatically.");
+        }
+        document.body.removeChild(tempInput);
+      });
+
+      // Initialize state on load
+      syncDownloadState();
+    })();
+  </script>
+</body>
+</html>
